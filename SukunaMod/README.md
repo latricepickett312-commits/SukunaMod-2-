@@ -26,8 +26,8 @@ The default Finger Level is 20, which unlocks every technique. Lower it in the B
 3. Wait for the build and packaging jobs to finish.
 4. When the run succeeds, open its **Artifacts** section and download **SukunaMod-downloads**.
 5. Extract the artifact ZIP. It contains:
-   - `SukunaMod-0.1.0-r2modman.zip` — import into r2modman/Gale.
-   - `SukunaMod-0.1.0-manual.zip` — manual BepInEx layout plus the Steam Deck installer.
+   - `SukunaMod-0.1.1-r2modman.zip` — import into r2modman/Gale.
+   - `SukunaMod-0.1.1-manual.zip` — manual BepInEx layout plus the Steam Deck installer.
 
 If the build fails, open the failed job, expand the failing step, and save or copy the error log. The first meaningful NuGet or C# error is usually the most useful.
 
@@ -39,13 +39,13 @@ Use Desktop Mode.
 
 1. Install r2modman or Gale and create a Hollow Knight: Silksong profile.
 2. Make sure the profile includes `BepInExPack_Silksong`.
-3. Import `SukunaMod-0.1.0-r2modman.zip` as a local mod.
+3. Import `SukunaMod-0.1.1-r2modman.zip` as a local mod.
 4. Launch Silksong through the mod manager.
 
 ### Option B — manual
 
 1. Launch Silksong normally once, then close it.
-2. Extract `SukunaMod-0.1.0-manual.zip`.
+2. Extract `SukunaMod-0.1.1-manual.zip`.
 3. Open a terminal in the extracted folder and run:
    `bash install_on_steam_deck.sh`
 4. Follow the launch-option and Proton instructions printed by the installer.
