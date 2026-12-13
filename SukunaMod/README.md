@@ -1,87 +1,93 @@
-# SukunaMod — cursed techniques for Hollow Knight: Silksong (Steam Deck friendly)
+# SukunaMod — cursed techniques for Hollow Knight: Silksong
 
-You don't need to write any code. The game-side work is done; you just **build it in the cloud (free, ~10 min, once)** and **install it**.
+SukunaMod adds eight cursed techniques, a cursed-energy gauge, a configurable HUD, original synthesized sound effects, and Steam Deck-friendly input options.
 
-> **Honest status:** I couldn't launch Silksong while writing this, so it has not been play-tested. The code compiles against
-> stand-ins for the game, and every game call it makes is one I checked against a real, working Silksong mod. Expect to need
-> one or two small fix-ups after your first launch. That is normal for a first build — see **Troubleshooting**; fixes take minutes.
+> **Development status:** This is a repaired development build, not yet a verified release. The repository has not been confirmed to compile against the current Silksong game libraries or tested in a live game session. A green GitHub build is the next gate; in-game testing is still required afterward.
 
-## What you get
+## Techniques
 
-| Key | Technique | What it does |
+| Default key | Technique | Behaviour |
 |---|---|---|
-| **J** (hold = barrage) | Dismantle | Three razor slashes forward, long range |
-| **K** | Cleave | Locks the nearest enemy and carves a % of its HP — scales with toughness |
-| **L** (hold to charge) | Fuga | Flame arrow: bigger charge = bigger blast. Burns enemies afterwards |
-| **U** | Spiderweb | Crisscross cuts in a circle around Hornet |
-| **I** | Malevolent Shrine | **Domain expansion.** Huge zone that carves everything; Dismantle/Cleave/Spiderweb cost nothing while open. Has its own music |
-| **O** | Reverse Cursed Technique | Heals a mask |
-| **H** | Cursed Energy Surge | 12 s of extra damage and faster energy |
-| **P** | World Cutting Slash | Ultimate: screen-wide slash after a short wind-up (costs the full gauge) |
+| J (hold = barrage) | Dismantle | Three forward slashes |
+| K | Cleave | Locks the nearest enemy and adapts damage to its remaining HP |
+| L (hold and release) | Fuga | Charge and fire an explosive flame arrow |
+| U | Spiderweb | Three pulses of surrounding cuts |
+| I | Malevolent Shrine | Temporary domain that repeatedly damages enemies in range |
+| O | Reverse Cursed Technique | Restores masks |
+| H | Cursed Energy Surge | Temporary damage and energy-regeneration boost |
+| P | World Cutting Slash | Wind-up followed by a long-range slash |
 
-* Cursed-energy bar + technique tiles at the bottom-left. **On the Steam Deck you can tap a tile with the touchscreen to cast.**
-* **Finger Level** (config, 1–20, default **20 = everything unlocked**). Lower it if you want to "earn" techniques.
-* Hornet gets a crimson tint (toggle in config). See `skin/README.md` for real custom skins.
-* Everything (damage, cost, cooldown, range, keys) is in `BepInEx/config/com.silksongsukuna.kingofcurses.cfg` after the first launch.
+The default Finger Level is 20, which unlocks every technique. Lower it in the BepInEx configuration to unlock techniques gradually.
 
-## Step 1 — Build it (once)
+## Build from GitHub
 
-1. Make a free account at **github.com**.
-2. Top-right **+** → **New repository** → name it `SukunaMod` → **Create repository**.
-3. Click **uploading an existing file**, then drag in *everything inside this folder* (all files and sub-folders) → **Commit changes**.
-4. Open the **Actions** tab. If you see **Build SukunaMod**, great. If not (hidden folders often get skipped on upload): go back to **Code** → **Add file → Create new file**, type the name `.github/workflows/build.yml`, paste in the contents of `BUILD_WORKFLOW_COPY.txt`, **Commit**.
-5. In **Actions**, open the newest run. Wait for the green ✓ (2–4 min). Scroll to **Artifacts** → download **SukunaMod-downloads** → unzip. You get two files:
-   * `SukunaMod-0.1.0-r2modman.zip` ← for r2modman
-   * `SukunaMod-0.1.0-manual.zip` ← for the Deck script / manual install
-6. **Red ✗ instead?** Click the run, copy the red error text and send it to me. (Usually a one-line fix.)
+1. Open the repository's **Actions** tab.
+2. Select the newest **Build SukunaMod** run.
+3. Wait for the build and packaging jobs to finish.
+4. When the run succeeds, open its **Artifacts** section and download **SukunaMod-downloads**.
+5. Extract the artifact ZIP. It contains:
+   - `SukunaMod-0.1.0-r2modman.zip` — import into r2modman/Gale.
+   - `SukunaMod-0.1.0-manual.zip` — manual BepInEx layout plus the Steam Deck installer.
 
-## Step 2 — Install (pick ONE)
+If the build fails, open the failed job, expand the failing step, and save or copy the error log. The first meaningful NuGet or C# error is usually the most useful.
 
-### Path A — r2modman (recommended)
-1. Install **r2modman**, choose the game **Hollow Knight: Silksong**, create a profile. On Steam Deck do this in **Desktop Mode** (get the Linux build from r2modman's project page). It will show a one-time note about launching under Proton — follow what it says.
-2. In r2modman install **BepInExPack_Silksong** (it usually does this automatically as a dependency).
-3. **Settings → Import local mod** (menu names can shift between versions), pick `SukunaMod-0.1.0-r2modman.zip`. If it asks for details: Name `SukunaMod`, Version `0.1.0`.
-4. **Start modded.** Your audio folder lives in the profile: *Settings → Browse profile folder → BepInEx/config/SukunaMod/audio*.
+## Install on Steam Deck
 
-### Path B — Steam Deck script (no mod manager)
-1. Launch Silksong once, quit. Switch to **Desktop Mode**.
-2. Unzip `SukunaMod-0.1.0-manual.zip`. In that folder: right-click → **Open Terminal Here** → `bash install_on_steam_deck.sh`.
-3. It finds the game, installs BepInEx, copies the mod, and prints two Steam settings to apply (launch option `WINEDLLOVERRIDES="winhttp=n,b" %command%` and **Proton 9+** under Compatibility). Do those, return to **Gaming Mode**.
+Use Desktop Mode.
 
-### Path C — Windows PC
-Install BepInExPack_Silksong, then copy the `BepInEx` folder from the manual zip into the game folder.
+### Option A — r2modman / Gale
 
-## Step 3 — Steam Deck controls
+1. Install r2modman or Gale and create a Hollow Knight: Silksong profile.
+2. Make sure the profile includes `BepInExPack_Silksong`.
+3. Import `SukunaMod-0.1.0-r2modman.zip` as a local mod.
+4. Launch Silksong through the mod manager.
 
-The mod listens for keyboard keys; **Steam Input turns Deck buttons into those keys**:
+### Option B — manual
 
-1. **Gaming Mode:** Steam button → Silksong → controller icon → **Edit Layout** (or *Controller Settings*).
-2. Click **L4** → **Keyboard** tab → press **J**. Do the same: **R4 = K**, **L5 = L**, **R5 = I**.
-3. Right trackpad → set it to a **Touch Menu** with **U, O, H, P** on its slots (Spiderweb, Reverse, Surge, World Slash).
-4. Save the layout. Or skip all of this and **tap the on-screen tiles**.
+1. Launch Silksong normally once, then close it.
+2. Extract `SukunaMod-0.1.0-manual.zip`.
+3. Open a terminal in the extracted folder and run:
+   `bash install_on_steam_deck.sh`
+4. Follow the launch-option and Proton instructions printed by the installer.
+5. Start the game and inspect `BepInEx/LogOutput.log`.
 
-Optional: `ControllerCombos = true` in the config lets you hold **L3** and press face buttons — but the pressed button also does its normal game action, so the back-grip route is cleaner.
+The script installs BepInEx only when it cannot find an existing installation. It does not delete existing files.
 
-## Sound & music
+## Steam Deck controls
 
-* Everything has an **original synthesised sound** (whooshes, thuds, bells, a dark looping drone for the Shrine) — nothing to install.
-* **Your own music/voice lines:** I can't include the anime's soundtrack or voice clips. Put files you own in
-  `BepInEx/config/SukunaMod/audio/` using the names in the `README.txt` that appears there after first launch
-  (`domain_open`, `domain_loop`, `domain_close`, `dismantle`, `cleave`, …). `.wav` always works; `.ogg`/`.mp3` work if the game build supports them.
-  Please don't upload a mod package that contains copyrighted audio.
-* Volumes: config section **7. Audio**.
+The mod listens for keyboard keys. In Steam Input, bind the back grips or trackpad to the default keys:
 
-## Troubleshooting
+- L4 = J (Dismantle)
+- R4 = K (Cleave)
+- L5 = L (Fuga)
+- R5 = I (Malevolent Shrine)
+- Trackpad touch menu = U, O, H, P (Spiderweb, Reverse, Surge, World Slash)
 
-1. Play until you can move Hornet, press **F9**, quit.
-2. Open `BepInEx/LogOutput.log` in the game folder (or r2modman: *Settings → Browse profile folder → BepInEx*).
-3. Send me the log (or the block between `SukunaMod diagnostics` lines). It tells me exactly which game member needs adjusting.
+The HUD also has touchscreen tiles. If the legacy keyboard input API is unavailable in the game build, use the touchscreen tiles or Steam Input keyboard mapping and check the log.
 
-| Symptom | Likely cause |
-|---|---|
-| Nothing in the log about SukunaMod | BepInEx not loading — recheck the launch option / Proton version |
-| HUD shows but techniques do no damage | A game field was renamed — send the log, one-line fix |
-| Keys do nothing | Key clash with a game binding — change it in the config, or use the touch tiles |
-| Slight lag in big fights | Set `LowEffects = true` (it also self-adjusts if FPS drops) |
+## Configuration
 
-After a Silksong update, if the build breaks, send me the error — only `src/GameBridge.cs` ever touches game code.
+After the first successful launch, edit:
+
+`BepInEx/config/com.silksongsukuna.kingofcurses.cfg`
+
+Damage, costs, cooldowns, range, energy, HUD size, input, and audio are configurable.
+
+## Diagnostics and required testing
+
+1. Enter active gameplay with Hornet.
+2. Press F9.
+3. Quit the game.
+4. Send `BepInEx/LogOutput.log` for review.
+
+The diagnostic report records the game/Unity version, whether the player controller was found, expected HitInstance members, nearby enemies, number of damage calls, energy state, active effects, and audio state.
+
+Before calling this mod a full release, test each technique against ordinary enemies and bosses, verify it through death/respawn and area transitions, and test the HUD and controls in Steam Deck Gaming Mode. A successful compile alone does not establish that the attacks work in game.
+
+## Audio
+
+The mod generates original placeholder sound effects. Optional user-owned audio can be placed in:
+
+`BepInEx/config/SukunaMod/audio/`
+
+Use the cue names listed in the README.txt created on first launch. Only use audio that you have permission to use; do not bundle copyrighted anime audio or voice clips.
