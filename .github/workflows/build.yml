@@ -31,7 +31,13 @@ jobs:
         working-directory: SukunaMod
 
       - name: Create install packages
-        run: bash ./package.sh
+        run: |
+          bash ./package.sh
+          r2modman_zip="$(find dist -name '*-r2modman.zip' -print -quit)"
+          manual_zip="$(find dist -name '*-manual.zip' -print -quit)"
+          test -n "$r2modman_zip" && test -n "$manual_zip"
+          unzip -Z1 "$r2modman_zip" | grep -Fxq "BepInEx/plugins/SukunaMod/SukunaMod.dll"
+          unzip -Z1 "$manual_zip" | grep -Fxq "BepInEx/plugins/SukunaMod/SukunaMod.dll"
         working-directory: SukunaMod
 
       - name: Upload install packages
