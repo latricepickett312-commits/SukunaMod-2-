@@ -67,9 +67,10 @@ namespace SukunaMod
             if (!visible) return;
             Event e = Event.current;
             float s = Mathf.Max(0.5f, Screen.height / 800f) * cfg.HudScale.Value;
+            EnsureStyles(s); // Toasts can be visible even when the HUD tiles are disabled.
 
             // touchscreen: tap a tile to cast
-            if (e.type == EventType.MouseDown && cfg.TouchTiles.Value && cfg.ShowHud.Value)
+            if (visible && e.type == EventType.MouseDown && cfg.TouchTiles.Value && cfg.ShowHud.Value)
             {
                 for (int i = 0; i < AbilityInfo.Count; i++)
                 {
