@@ -94,6 +94,14 @@ namespace SukunaMod
 
         void ReleaseFuga(float charge01)
         {
+            // Other techniques can be cast while Fuga is charging, so the resource and cooldown
+            // must be checked again when the player releases the charge.
+            if (!CanStartFuga())
+            {
+                CancelFugaCharge();
+                return;
+            }
+
             fugaCharging = false;
             fugaCharge = 0f;
             Spend(AbilityId.Fuga, Cost(AbilityId.Fuga));
@@ -115,13 +123,14 @@ namespace SukunaMod
 
         void TickArrows(float dt)
         {
+            if (arrows.Count > 0) Targeting.Refresh(true);
+
             for (int i = arrows.Count - 1; i >= 0; i--)
             {
                 Arrow a = arrows[i];
                 Vector2 prev = a.Pos;
                 a.Pos += a.Vel * dt;
                 a.Ttl -= dt;
-                Targeting.Refresh(false);
 
                 // trail
                 a.Trail -= dt;
