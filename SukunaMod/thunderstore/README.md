@@ -1,5 +1,7 @@
 # SukunaMod
 
+**Development build:** CI compilation is verified against the current Silksong game library. Live in-game and Steam Deck testing is still required before this can be called a fully verified release.
+
 Cursed-technique powers for Hollow Knight: Silksong, built for the Steam Deck.
 
 Dismantle, Cleave, Spiderweb, Fuga (flame arrow), Malevolent Shrine (domain with its own music), Reverse Cursed Technique,
