@@ -62,11 +62,11 @@ namespace SukunaMod
             audio.Tick();
             audio.SetPaused(!can);
 
-            Timers.Tick(dt);
             Fx.Tick(dt);
 
             if (can)
             {
+                Timers.Tick(dt);
                 if (!reportedOnce)
                 {
                     reportedOnce = true;
