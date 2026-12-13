@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <AssemblyTitle>SukunaMod</AssemblyTitle>
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
     <!--
       Leave GameVersion empty to build against the NEWEST Silksong game libraries (recommended).
       If the game update broke the mod and you want to pin an older version, put it here, e.g. 1.0.29242
