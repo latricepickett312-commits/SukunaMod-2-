@@ -69,6 +69,7 @@ namespace SukunaMod
             Vector2 pos = list[best].Pos;
             float angleToTarget = Mathf.Atan2(pos.y - hero.y, pos.x - hero.x) * Mathf.Rad2Deg;
             int baseDmg = ScaledDamage(AbilityId.Cleave);
+            float cleaveSurgeScale = SurgeActive ? cfg.Damage[(int)AbilityId.Surge].Value : 1f;
 
             // wind-up flash on Hornet, strike a split second later
             Fx.Burst(hero + new Vector2(0.5f * face, 0.3f), 1.6f, Fx.Bone, 0.12f);
@@ -78,8 +79,7 @@ namespace SukunaMod
                 int dmg = baseDmg;
                 if (GameBridge.TryGetEnemyHp(hm, out int hp) && hp > 0)
                 {
-                    float surgeScale = SurgeActive ? cfg.Damage[(int)AbilityId.Surge].Value : 1f;
-                    int adaptive = Mathf.RoundToInt(hp * cfg.CleaveHpPercent.Value * cfg.DamageMultiplier.Value * cfg.FingerScale * surgeScale);
+                    int adaptive = Mathf.RoundToInt(hp * cfg.CleaveHpPercent.Value * cfg.DamageMultiplier.Value * cfg.FingerScale * cleaveSurgeScale);
                     dmg = Mathf.Clamp(Mathf.Max(baseDmg, adaptive), 1, 400);
                 }
 
