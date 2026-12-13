@@ -2,7 +2,6 @@ name: Build SukunaMod
 
 on:
   push:
-    branches: ["main"]
     paths:
       - "SukunaMod/**"
       - ".github/workflows/build.yml"
@@ -20,12 +19,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
 
       - name: Set up .NET
-        uses: actions/setup-dotnet@v6
+        uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 8.0.x
 
       - name: Build the mod
         run: dotnet build SukunaMod.csproj -c Release --verbosity normal
@@ -36,7 +35,7 @@ jobs:
         working-directory: SukunaMod
 
       - name: Upload install packages
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: SukunaMod-downloads
           path: SukunaMod/dist/*.zip
