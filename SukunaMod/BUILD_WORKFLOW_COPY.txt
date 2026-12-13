@@ -1,0 +1,32 @@
+name: Build SukunaMod
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build the mod
+        run: dotnet build SukunaMod.csproj -c Release --verbosity normal
+
+      - name: Make the download packages
+        run: ./package.sh
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: SukunaMod-downloads
+          path: dist/*.zip

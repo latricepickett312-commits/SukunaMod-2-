@@ -1,0 +1,7 @@
+<!-- Only needed for building on your own PC. Copy this file to SilksongPath.props and fix the path. -->
+<Project>
+  <PropertyGroup>
+    <SilksongFolder>C:/Program Files (x86)/Steam/steamapps/common/Hollow Knight Silksong</SilksongFolder>
+    <SilksongPluginsFolder>$(SilksongFolder)/BepInEx/plugins</SilksongPluginsFolder>
+  </PropertyGroup>
+</Project>

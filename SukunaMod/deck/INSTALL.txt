@@ -1,0 +1,24 @@
+SukunaMod - quick install
+=========================
+
+EASIEST (r2modman): use the file named  SukunaMod-<version>-r2modman.zip  instead of this one. See README.md, "Path A".
+
+THIS ZIP (manual install, no mod manager)
+
+On Steam Deck (Desktop Mode):
+  1. Install the game normally and launch it ONCE, then quit.
+  2. Unzip this archive somewhere (e.g. Downloads).
+  3. Open the unzipped folder, right-click empty space -> "Open Terminal Here".
+  4. Run:   bash install_on_steam_deck.sh
+     It finds the game, installs BepInEx (the mod loader) and copies SukunaMod in.
+  5. In Steam: Silksong -> Properties -> Launch Options, paste the line the script prints:
+        WINEDLLOVERRIDES="winhttp=n,b" %command%
+     and under Compatibility tick "Force the use of a specific Steam Play tool" -> Proton 9 or newer.
+  6. Back to Gaming Mode and play.
+
+On a Windows PC:
+  1. Install BepInEx for Silksong (https://thunderstore.io/c/hollow-knight-silksong/p/silksong_modding/BepInExPack_Silksong/)
+     by extracting its BepInExPack folder's contents into the game folder, then run the game once.
+  2. Copy the BepInEx folder from this zip into the game folder (merge).
+
+Something not working?  Press F9 in game, then send BepInEx/LogOutput.log to Claude.
