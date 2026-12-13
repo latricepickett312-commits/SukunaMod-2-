@@ -1,0 +1,43 @@
+name: Build SukunaMod
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "SukunaMod/**"
+      - ".github/workflows/build.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "SukunaMod/**"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build the mod
+        run: dotnet build SukunaMod.csproj -c Release --verbosity normal
+        working-directory: SukunaMod
+
+      - name: Create install packages
+        run: ./package.sh
+        working-directory: SukunaMod
+
+      - name: Upload install packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: SukunaMod-downloads
+          path: SukunaMod/dist/*.zip
+          if-no-files-found: error
