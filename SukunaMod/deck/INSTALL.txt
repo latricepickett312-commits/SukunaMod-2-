@@ -21,4 +21,4 @@ On a Windows PC:
      by extracting its BepInExPack folder's contents into the game folder, then run the game once.
   2. Copy the BepInEx folder from this zip into the game folder (merge).
 
-Something not working?  Press F9 in game, then send BepInEx/LogOutput.log to Claude.
+Something not working?  Press F9 in game, then send BepInEx/LogOutput.log for review.

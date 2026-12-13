@@ -1,82 +1,111 @@
 #!/usr/bin/env bash
-# SukunaMod installer for Steam Deck / SteamOS / Linux (Proton route - the one that works best with Deck controls).
-# Safe to run more than once. It never deletes anything.
-set -u
+# SukunaMod installer for Steam Deck / SteamOS / Linux (Windows game under Proton).
+# Safe to re-run: repairs incomplete BepInEx installs and does not delete game files.
+set -Eeuo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GAME_NAME="Hollow Knight Silksong"
+PACK_PAGE="https://thunderstore.io/c/hollow-knight-silksong/p/silksong_modding/BepInExPack_Silksong/"
+PACK_API="https://thunderstore.io/api/experimental/package/silksong_modding/BepInExPack_Silksong/"
 
-say()  { printf '\n\033[1;31m==>\033[0m %s\n' "$*"; }
-warn() { printf '\033[1;33m!!\033[0m  %s\n' "$*"; }
-die()  { printf '\033[1;31mXX\033[0m  %s\n' "$*"; exit 1; }
+say()  { printf '\n==> %s\n' "$*"; }
+warn() { printf '\nWARNING: %s\n' "$*" >&2; }
+die()  { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
 
-for tool in curl unzip python3; do
-  command -v "$tool" >/dev/null 2>&1 || die "'$tool' is missing. On SteamOS it is normally preinstalled."
+for tool in curl unzip python3 find cp; do
+  command -v "$tool" >/dev/null 2>&1 || die "Required command '$tool' was not found."
 done
 
-# ---------- 1. find the game ----------
 say "Looking for $GAME_NAME ..."
-GAME_DIR="${GAME_DIR:-}"   # you can pre-set this:  GAME_DIR=/path/to/game bash install_on_steam_deck.sh
-candidates=(
-  "$HOME/.local/share/Steam/steamapps/common/$GAME_NAME"
-  "$HOME/.steam/steam/steamapps/common/$GAME_NAME"
-  "$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common/$GAME_NAME"
-)
-if [ -z "$GAME_DIR" ]; then for d in "${candidates[@]}"; do [ -d "$d" ] && GAME_DIR="$d" && break; done; fi
-if [ -z "$GAME_DIR" ]; then
-  # SD card / other drives
-  GAME_DIR="$(find /run/media /mnt /media "$HOME" -maxdepth 6 -type d -name "$GAME_NAME" -path '*steamapps/common*' 2>/dev/null | head -n1)"
+GAME_DIR="${GAME_DIR:-}"
+if [[ -z "$GAME_DIR" ]]; then
+  candidates=(
+    "$HOME/.local/share/Steam/steamapps/common/$GAME_NAME"
+    "$HOME/.steam/steam/steamapps/common/$GAME_NAME"
+    "$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common/$GAME_NAME"
+  )
+  for d in "${candidates[@]}"; do
+    if [[ -d "$d" ]]; then GAME_DIR="$d"; break; fi
+  done
 fi
-[ -n "$GAME_DIR" ] || die "Couldn't find the game folder. Install it in Steam first, or run:  GAME_DIR=/path/to/game bash $0"
-[ -d "$GAME_DIR" ] || die "That folder does not exist: $GAME_DIR"
-echo "Found: $GAME_DIR"
+if [[ -z "$GAME_DIR" ]]; then
+  GAME_DIR="$(find /run/media /mnt /media "$HOME" -maxdepth 7 -type d -name "$GAME_NAME" -path '*steamapps/common*' -print -quit 2>/dev/null || true)"
+fi
+[[ -n "$GAME_DIR" && -d "$GAME_DIR" ]] || die "Could not find the game folder. Set GAME_DIR=/full/path and run this installer again."
 
-# ---------- 2. BepInEx (the mod loader) ----------
-if [ -f "$GAME_DIR/winhttp.dll" ] && [ -d "$GAME_DIR/BepInEx" ]; then
-  say "BepInEx is already installed - skipping download."
+if [[ ! -f "$GAME_DIR/Hollow Knight Silksong.exe" ]]; then
+  warn "I did not find 'Hollow Knight Silksong.exe' directly inside: $GAME_DIR"
+  warn "Make sure this is the folder Steam launches (Steam > game > Manage > Browse local files)."
+  die "Stopping instead of installing into a possibly incorrect folder."
+fi
+printf 'Game folder: %s\n' "$GAME_DIR"
+
+# winhttp.dll alone is NOT proof BepInEx is installed. The core loader must exist too.
+if [[ -s "$GAME_DIR/winhttp.dll" && -s "$GAME_DIR/doorstop_config.ini" && -s "$GAME_DIR/BepInEx/core/BepInEx.dll" ]]; then
+  say "BepInEx core is present. Keeping the existing loader."
 else
-  say "Downloading BepInEx for Silksong from Thunderstore ..."
+  say "BepInEx is incomplete (or missing). Downloading the official Silksong pack ..."
   TMP="$(mktemp -d)"
   trap 'rm -rf "$TMP"' EXIT
-  URL="$(curl -fsSL "https://thunderstore.io/api/experimental/package/silksong_modding/BepInExPack_Silksong/" \
-        | python3 -c 'import sys,json; print(json.load(sys.stdin)["latest"]["download_url"])' 2>/dev/null)"
-  if [ -z "$URL" ]; then
-    warn "Couldn't reach Thunderstore automatically."
-    warn "Download the 'BepInExPack_Silksong' zip by hand from https://thunderstore.io/c/hollow-knight-silksong/p/silksong_modding/BepInExPack_Silksong/"
-    warn "Unzip it, open the folder that contains 'winhttp.dll', and copy EVERYTHING in it into: $GAME_DIR"
-    warn "Then run this script again to add SukunaMod."
-  else
-    curl -fsSL -o "$TMP/bepinex.zip" "$URL" || die "Download failed."
-    unzip -q "$TMP/bepinex.zip" -d "$TMP/bep" || die "Unzip failed."
-    SRC="$(dirname "$(find "$TMP/bep" -name winhttp.dll | head -n1)")"
-    [ -d "$SRC" ] || die "Unexpected BepInEx package layout (no winhttp.dll)."
-    cp -r "$SRC"/. "$GAME_DIR"/
-    echo "BepInEx installed."
-  fi
+  curl -fsSL "$PACK_API" -o "$TMP/package.json" || die "Could not reach Thunderstore. Download BepInExPack_Silksong manually from $PACK_PAGE."
+
+  URL="$(python3 - "$TMP/package.json" <<'PY'
+import json, sys
+with open(sys.argv[1], encoding='utf-8') as f:
+    data = json.load(f)
+print(data.get('latest', {}).get('download_url', ''))
+PY
+)"
+  [[ -n "$URL" ]] || die "Thunderstore did not return a package download URL."
+  curl -fL --retry 2 -o "$TMP/bepinex.zip" "$URL" || die "BepInEx package download failed."
+  mkdir -p "$TMP/unpacked"
+  unzip -q "$TMP/bepinex.zip" -d "$TMP/unpacked" || die "Could not extract the BepInEx package."
+
+  SRC=""
+  while IFS= read -r winhttp; do
+    candidate="$(dirname "$winhttp")"
+    if [[ -s "$candidate/BepInEx/core/BepInEx.dll" && -s "$candidate/doorstop_config.ini" ]]; then
+      SRC="$candidate"
+      break
+    fi
+  done < <(find "$TMP/unpacked" -type f -name winhttp.dll -print)
+
+  [[ -n "$SRC" ]] || {
+    echo "Files found in the downloaded pack:" >&2
+    find "$TMP/unpacked" -maxdepth 5 -type f | sed -n '1,100p' >&2
+    die "Downloaded archive did not contain the expected loader layout."
+  }
+  cp -a "$SRC"/. "$GAME_DIR"/
+  [[ -s "$GAME_DIR/winhttp.dll" ]] || die "winhttp.dll is still missing after copy."
+  [[ -s "$GAME_DIR/doorstop_config.ini" ]] || die "doorstop_config.ini is still missing after copy."
+  [[ -s "$GAME_DIR/BepInEx/core/BepInEx.dll" ]] || die "BepInEx core is still missing after copy."
+  say "BepInEx loader installed and verified."
 fi
 
-# ---------- 3. the mod ----------
-say "Installing SukunaMod ..."
-if [ -f "$HERE/BepInEx/plugins/SukunaMod/SukunaMod.dll" ]; then
-  mkdir -p "$GAME_DIR/BepInEx/plugins/SukunaMod"
-  cp -f "$HERE/BepInEx/plugins/SukunaMod/SukunaMod.dll" "$GAME_DIR/BepInEx/plugins/SukunaMod/"
-  echo "Copied SukunaMod.dll"
-else
-  die "SukunaMod.dll not found next to this script (expected BepInEx/plugins/SukunaMod/SukunaMod.dll)."
-fi
+PLUGIN_SOURCE="$HERE/BepInEx/plugins/SukunaMod/SukunaMod.dll"
+[[ -s "$PLUGIN_SOURCE" ]] || die "SukunaMod.dll was not found in this extracted installer. Extract the entire ZIP and run this script from that folder."
+say "Installing SukunaMod plugin ..."
+mkdir -p "$GAME_DIR/BepInEx/plugins/SukunaMod"
+cp -f "$PLUGIN_SOURCE" "$GAME_DIR/BepInEx/plugins/SukunaMod/SukunaMod.dll"
+[[ -s "$GAME_DIR/BepInEx/plugins/SukunaMod/SukunaMod.dll" ]] || die "SukunaMod.dll copy failed."
 
-# ---------- 4. what's left to do by hand ----------
-say "Almost done. Two things Steam has to be told (the script can't safely edit Steam's settings):"
+say "Installation files verified:"
+printf '  FOUND: %s\n' "$GAME_DIR/winhttp.dll"
+printf '  FOUND: %s\n' "$GAME_DIR/doorstop_config.ini"
+printf '  FOUND: %s\n' "$GAME_DIR/BepInEx/core/BepInEx.dll"
+printf '  FOUND: %s\n' "$GAME_DIR/BepInEx/plugins/SukunaMod/SukunaMod.dll"
+
 cat <<MSG
 
-  1) In Steam (Desktop Mode or Gaming Mode):  $GAME_NAME -> Properties -> General -> Launch Options.  Paste exactly:
+In Steam > Hollow Knight: Silksong > Properties:
 
-        WINEDLLOVERRIDES="winhttp=n,b" %command%
+1) General > Launch Options:
+   WINEDLLOVERRIDES="winhttp=n,b" %command%
 
-  2) Same window -> Compatibility -> tick "Force the use of a specific Steam Play compatibility tool" -> Proton 9 or newer.
+2) Compatibility > Force a specific Steam Play compatibility tool > Proton 9 or newer.
 
-Then start the game. You should see "SukunaMod 0.1.0 loaded" in:
-  $GAME_DIR/BepInEx/LogOutput.log
+Launch the game once, then close it. Check:
+   $GAME_DIR/BepInEx/LogOutput.log
 
-Your own audio files go in:  $GAME_DIR/BepInEx/config/SukunaMod/audio/   (a README.txt appears there after the first launch)
+File copying does not prove the plugin loaded; the log confirms that.
 MSG

@@ -82,7 +82,16 @@ namespace SukunaMod
         {
             CancelFugaCharge();
             for (int i = 0; i < queued.Length; i++) queued[i] = false;
-            if (heroDead) EndShrine(false);
+            if (heroDead)
+            {
+                Timers.Clear();
+                worldSlashBusy = false;
+                arrows.Clear();
+                burns.Clear();
+                SurgeActive = false;
+                SurgeLeft = 0f;
+                EndShrine(false);
+            }
         }
 
         public void OnSceneChanged()

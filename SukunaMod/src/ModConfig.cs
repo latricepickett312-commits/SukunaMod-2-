@@ -79,40 +79,45 @@ namespace SukunaMod
             const string input = "4. Input";
             for (int i = 0; i < AbilityInfo.Count; i++)
             {
-                Keys[i] = c.Bind(input, AbilityInfo.Names[i] + " key", AbilityInfo.DefaultKey[i],
-                    i == 0 ? "Keyboard keys. On Steam Deck bind your back grips / trackpad to these keys in Steam Input (see README)." : null);
+                string keyDescription = i == 0
+                    ? "Keyboard key for this technique. On Steam Deck, bind the keys to back grips or trackpad through Steam Input (see README)."
+                    : "Keyboard key used to activate this technique.";
+                Keys[i] = c.Bind(input, AbilityInfo.Names[i] + " key", AbilityInfo.DefaultKey[i], keyDescription);
             }
-            DiagnosticsKey = c.Bind(input, "Diagnostics key", KeyCode.F9, "Writes a status report to BepInEx/LogOutput.log (send it to Claude if something doesn't work).");
+            DiagnosticsKey = c.Bind(input, "Diagnostics key", KeyCode.F9, "Writes a status report to BepInEx/LogOutput.log (send it if something does not work).");
             ControllerCombos = c.Bind(input, "ControllerCombos", false,
                 "Hold the modifier button and press another button to cast. Off by default because the pressed button ALSO does its normal game action.");
             ComboModifierButton = c.Bind(input, "ComboModifierButton", 8, new ConfigDescription("Joystick button number to hold (8 = left-stick click on the Proton/Windows layout).", new AcceptableValueRange<int>(0, 19)));
             for (int i = 0; i < AbilityInfo.Count; i++)
             {
                 Buttons[i] = c.Bind(input, AbilityInfo.Names[i] + " combo button", AbilityInfo.DefaultButton[i],
-                    new ConfigDescription(null, new AcceptableValueRange<int>(0, 19)));
+                    new ConfigDescription("Joystick button index used for this technique's controller combo.", new AcceptableValueRange<int>(0, 19)));
             }
 
             const string balance = "5. Balance";
             for (int i = 0; i < AbilityInfo.Count; i++)
             {
                 string n = AbilityInfo.Names[i];
-                Cost[i] = c.Bind(balance, n + " energy cost", AbilityInfo.DefaultCost[i], new ConfigDescription(null, new AcceptableValueRange<float>(0f, 500f)));
-                Cooldown[i] = c.Bind(balance, n + " cooldown (s)", AbilityInfo.DefaultCooldown[i], new ConfigDescription(null, new AcceptableValueRange<float>(0f, 300f)));
+                Cost[i] = c.Bind(balance, n + " energy cost", AbilityInfo.DefaultCost[i],
+                    new ConfigDescription("Cursed energy consumed when this technique is used.", new AcceptableValueRange<float>(0f, 500f)));
+                Cooldown[i] = c.Bind(balance, n + " cooldown (s)", AbilityInfo.DefaultCooldown[i],
+                    new ConfigDescription("Time in seconds before this technique can be used again.", new AcceptableValueRange<float>(0f, 300f)));
                 string dmgNote = i == (int)AbilityId.Reverse ? "masks healed" : i == (int)AbilityId.Surge ? "damage multiplier while active" : "damage";
-                Damage[i] = c.Bind(balance, n + " " + dmgNote, AbilityInfo.DefaultDamage[i], new ConfigDescription(null, new AcceptableValueRange<float>(0f, 5000f)));
+                Damage[i] = c.Bind(balance, n + " " + dmgNote, AbilityInfo.DefaultDamage[i],
+                    new ConfigDescription("Base value used by this technique's damage or healing calculation.", new AcceptableValueRange<float>(0f, 5000f)));
             }
 
             const string tuning = "6. Technique tuning";
-            DismantleRange = c.Bind(tuning, "Dismantle range", 14f, new ConfigDescription(null, new AcceptableValueRange<float>(3f, 60f)));
-            CleaveRange = c.Bind(tuning, "Cleave range", 12f, new ConfigDescription(null, new AcceptableValueRange<float>(3f, 40f)));
+            DismantleRange = c.Bind(tuning, "Dismantle range", 14f, new ConfigDescription("Maximum range for Dismantle.", new AcceptableValueRange<float>(3f, 60f)));
+            CleaveRange = c.Bind(tuning, "Cleave range", 12f, new ConfigDescription("Maximum range for Cleave.", new AcceptableValueRange<float>(3f, 40f)));
             CleaveHpPercent = c.Bind(tuning, "Cleave % of target HP", 0.18f, new ConfigDescription("Cleave adapts to toughness: it deals this fraction of the target's current HP (never less than its base damage).", new AcceptableValueRange<float>(0f, 1f)));
-            WebRadius = c.Bind(tuning, "Spiderweb radius", 9f, new ConfigDescription(null, new AcceptableValueRange<float>(2f, 30f)));
-            FugaRadius = c.Bind(tuning, "Fuga blast radius", 4.5f, new ConfigDescription(null, new AcceptableValueRange<float>(1f, 20f)));
+            WebRadius = c.Bind(tuning, "Spiderweb radius", 9f, new ConfigDescription("Area radius of Spiderweb.", new AcceptableValueRange<float>(2f, 30f)));
+            FugaRadius = c.Bind(tuning, "Fuga blast radius", 4.5f, new ConfigDescription("Area radius of the Fuga blast.", new AcceptableValueRange<float>(1f, 20f)));
             FugaChargeSeconds = c.Bind(tuning, "Fuga full charge time (s)", 1.2f, new ConfigDescription("Hold the key to charge; release to fire.", new AcceptableValueRange<float>(0.2f, 5f)));
-            ShrineRadius = c.Bind(tuning, "Shrine radius", 12f, new ConfigDescription(null, new AcceptableValueRange<float>(4f, 40f)));
-            ShrineDuration = c.Bind(tuning, "Shrine duration (s)", 8f, new ConfigDescription("While the Shrine is open, Dismantle / Cleave / Spiderweb cost no energy.", new AcceptableValueRange<float>(2f, 60f)));
-            SurgeDuration = c.Bind(tuning, "Surge duration (s)", 12f, new ConfigDescription(null, new AcceptableValueRange<float>(2f, 120f)));
-            WorldSlashWindup = c.Bind(tuning, "World Slash wind-up (s)", 0.55f, new ConfigDescription(null, new AcceptableValueRange<float>(0.1f, 3f)));
+            ShrineRadius = c.Bind(tuning, "Shrine radius", 12f, new ConfigDescription("Area radius of Malevolent Shrine.", new AcceptableValueRange<float>(4f, 40f)));
+            ShrineDuration = c.Bind(tuning, "Shrine duration (s)", 8f, new ConfigDescription("While the Shrine is open, Dismantle, Cleave, and Spiderweb cost no energy.", new AcceptableValueRange<float>(2f, 60f)));
+            SurgeDuration = c.Bind(tuning, "Surge duration (s)", 12f, new ConfigDescription("How long Cursed Energy Surge remains active.", new AcceptableValueRange<float>(2f, 120f)));
+            WorldSlashWindup = c.Bind(tuning, "World Slash wind-up (s)", 0.55f, new ConfigDescription("Charge-up delay before World Cutting Slash is released.", new AcceptableValueRange<float>(0.1f, 3f)));
 
             const string audio = "7. Audio";
             AudioEnabled = c.Bind(audio, "EnableSounds", true, "Technique sound effects and domain music. Your own files go in BepInEx/config/SukunaMod/audio (see README.txt there).");

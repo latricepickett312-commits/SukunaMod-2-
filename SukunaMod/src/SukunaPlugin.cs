@@ -10,7 +10,7 @@ namespace SukunaMod
     {
         public const string PluginGuid = "com.silksongsukuna.kingofcurses";
         public const string PluginName = "SukunaMod";
-        public const string PluginVersion = "0.1.0";
+        public const string PluginVersion = "0.1.2";
 
         internal static ManualLogSource Log;
 
@@ -25,6 +25,7 @@ namespace SukunaMod
         void Awake()
         {
             Log = Logger;
+            Log.LogInfo("Initializing " + PluginName + " " + PluginVersion + "...");
             cfg = new ModConfig(Config);
             Fx.Init();
             hud = new Hud();
@@ -62,11 +63,11 @@ namespace SukunaMod
             audio.Tick();
             audio.SetPaused(!can);
 
-            Timers.Tick(dt);
             Fx.Tick(dt);
 
             if (can)
             {
+                Timers.Tick(dt);
                 if (!reportedOnce)
                 {
                     reportedOnce = true;

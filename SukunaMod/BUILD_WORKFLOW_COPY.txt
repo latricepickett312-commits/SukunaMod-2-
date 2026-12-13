@@ -2,7 +2,14 @@ name: Build SukunaMod
 
 on:
   push:
-    branches: [ "main", "master" ]
+    paths:
+      - "SukunaMod/**"
+      - ".github/workflows/build.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "SukunaMod/**"
+      - ".github/workflows/build.yml"
   workflow_dispatch:
 
 permissions:
@@ -12,21 +19,30 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
 
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v6
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 8.0.x
 
       - name: Build the mod
         run: dotnet build SukunaMod.csproj -c Release --verbosity normal
+        working-directory: SukunaMod
 
-      - name: Make the download packages
-        run: ./package.sh
+      - name: Create install packages
+        run: |
+          bash ./package.sh
+          r2modman_zip="$(find dist -name '*-r2modman.zip' -print -quit)"
+          manual_zip="$(find dist -name '*-manual.zip' -print -quit)"
+          test -n "$r2modman_zip" && test -n "$manual_zip"
+          unzip -Z1 "$r2modman_zip" | grep -Fxq "BepInEx/plugins/SukunaMod/SukunaMod.dll"
+          unzip -Z1 "$manual_zip" | grep -Fxq "BepInEx/plugins/SukunaMod/SukunaMod.dll"
+        working-directory: SukunaMod
 
-      - name: Upload packages
-        uses: actions/upload-artifact@v7
+      - name: Upload install packages
+        uses: actions/upload-artifact@v4
         with:
           name: SukunaMod-downloads
-          path: dist/*.zip
+          path: SukunaMod/dist/*.zip
+          if-no-files-found: error
